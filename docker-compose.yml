@@ -1,0 +1,20 @@
+version: '3.8'
+
+services:
+  grantpilot:
+    build: .
+    ports:
+      - "5000:5000"
+    environment:
+      - SECRET_KEY=${SECRET_KEY:-change-me-in-production}
+      - ANTHROPIC_API_KEY=${ANTHROPIC_API_KEY:-}
+      - FLASK_ENV=production
+    volumes:
+      - ./instance:/app/instance      # SQLite database persistence
+      - ./uploads:/app/uploads        # Uploaded documents
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:5000/api/stats"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
